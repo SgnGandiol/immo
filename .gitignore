@@ -1,0 +1,109 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+.env.backup
+
+# Dependencies
+node_modules/
+vendor/
+composer.lock
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Build outputs
+dist/
+build/
+frontend/dist/
+frontend/build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Logs
+storage/logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Cache
+storage/cache/
+bootstrap/cache/
+.cache/
+
+# Temporary files
+*.tmp
+*.temp
+.env.backup
+
+# OS
+.DS_Store
+Thumbs.db
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# Database
+*.sqlite
+*.sqlite3
+database.db
+
+# Node
+npm-debug.log
+yarn-error.log
+.npm
+.eslintcache
+
+# Laravel
+storage/
+bootstrap/cache/
+.rnd
+
+# Testing
+coverage/
+.nyc_output/
+
+# IDE specific
+.vscode/settings.json
+.vscode/extensions.json
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+env/
+venv/
+ENV/
+
+# Docker
+.dockerignore
+docker-compose.override.yml
+
+# Git
+.git/
+.gitmodules
+
+# CI/CD
+.github/workflows/*.backup
+
+# Misc
+.env.production.local
+.env.development.local
+.env.test.local

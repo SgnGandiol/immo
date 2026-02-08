@@ -1,0 +1,264 @@
+type Query {
+    # Public queries (accessible without authentication)
+    agencyByDomain: Agency
+    publicProperties(agencyId: ID, status: String, type: String, city: String, bedrooms: Int, priceMin: Float, priceMax: Float): [Property!]! @paginate(defaultCount: 20)
+    publicProperty(id: ID!): Property
+    publicAgency(id: ID!): Agency
+
+    # Protected queries (require authentication)
+    me: User @auth
+    agencies: [Agency!]! @paginate(defaultCount: 15)
+    agency(id: ID!): Agency
+    properties(agencyId: ID, status: String, type: String, city: String): [Property!]! @paginate(defaultCount: 20)
+    property(id: ID!): Property
+    leads(agencyId: ID!): [Lead!]! @paginate(defaultCount: 50)
+    lead(id: ID!): Lead
+    plans: [Plan!]!
+    plan(id: ID!): Plan
+}
+
+type Mutation {
+    # Public mutations
+    publicCreateLead(input: CreateLeadInput!): Lead!
+
+    # Authentication mutations
+    login(email: String!, password: String!): AuthPayload!
+    register(name: String!, email: String!, password: String!, agencyName: String!): AuthPayload!
+    logout: Boolean!
+
+    # Agency management mutations
+    createAgency(input: CreateAgencyInput!): Agency!
+    updateAgency(id: ID!, input: UpdateAgencyInput!): Agency!
+    deleteAgency(id: ID!): Boolean!
+    updateAgencyDomain(id: ID!, domain: String, subdomain: String): Agency!
+
+    # Property mutations
+    createProperty(input: CreatePropertyInput!): Property!
+    updateProperty(id: ID!, input: UpdatePropertyInput!): Property!
+    deleteProperty(id: ID!): Boolean!
+    publishProperty(id: ID!): Property!
+
+    # Media mutations
+    addMedia(input: AddMediaInput!): Media!
+    deleteMedia(id: ID!): Boolean!
+
+    # Lead mutations
+    createLead(input: CreateLeadInput!): Lead!
+    updateLead(id: ID!, input: UpdateLeadInput!): Lead!
+    assignLead(id: ID!, userId: ID!): Lead!
+
+    # Plan mutations
+    createPlan(input: CreatePlanInput!): Plan!
+    updatePlan(id: ID!, input: UpdatePlanInput!): Plan!
+}
+
+type User {
+    id: ID!
+    name: String!
+    email: String!
+    phone: String
+    role: String!
+    status: String!
+    agency: Agency!
+    properties: [Property!]!
+    leads: [Lead!]!
+    lastLoginAt: DateTime
+    createdAt: DateTime!
+    updatedAt: DateTime!
+}
+
+type Agency {
+    id: ID!
+    name: String!
+    domain: String
+    subdomain: String!
+    email: String!
+    phone: String
+    address: String
+    city: String
+    postalCode: String
+    country: String
+    website: String
+    logo: String
+    status: String!
+    plan: Plan
+    trialEndsAt: DateTime
+    subscriptionEndsAt: DateTime
+    settings: JSON
+    users: [User!]!
+    properties: [Property!]!
+    leads: [Lead!]!
+    createdAt: DateTime!
+    updatedAt: DateTime!
+}
+
+type Property {
+    id: ID!
+    agency: Agency!
+    createdBy: User!
+    title: String!
+    description: String
+    type: String!
+    price: Float!
+    currency: String!
+    bedrooms: Int
+    bathrooms: Int
+    livingArea: Float
+    landArea: Float
+    address: String!
+    city: String!
+    postalCode: String
+    country: String!
+    latitude: Float
+    longitude: Float
+    status: String!
+    features: [String!]
+    amenities: [String!]
+    media: [Media!]!
+    leads: [Lead!]!
+    publishedAt: DateTime
+    createdAt: DateTime!
+    updatedAt: DateTime!
+}
+
+type Media {
+    id: ID!
+    property: Property!
+    agency: Agency!
+    url: String!
+    type: String!
+    title: String
+    description: String
+    order: Int!
+    createdAt: DateTime!
+    updatedAt: DateTime!
+}
+
+type Lead {
+    id: ID!
+    agency: Agency!
+    property: Property
+    firstName: String!
+    lastName: String!
+    email: String!
+    phone: String
+    message: String
+    status: String!
+    assignedTo: User
+    source: String
+    notes: String
+    createdAt: DateTime!
+    updatedAt: DateTime!
+}
+
+type Plan {
+    id: ID!
+    name: String!
+    description: String
+    price: Float!
+    billingCycle: String!
+    limits: JSON
+    features: [String!]
+    isActive: Boolean!
+    createdAt: DateTime!
+    updatedAt: DateTime!
+}
+
+type AuthPayload {
+    token: String!
+    user: User!
+}
+
+input CreateAgencyInput {
+    name: String!
+    domain: String
+    subdomain: String!
+    email: String!
+    phone: String
+    address: String
+    city: String
+    country: String
+    website: String
+    logo: String
+}
+
+input UpdateAgencyInput {
+    name: String
+    email: String
+    phone: String
+    address: String
+    city: String
+    logo: String
+    settings: JSON
+}
+
+input CreatePropertyInput {
+    title: String!
+    description: String
+    type: String!
+    price: Float!
+    currency: String
+    bedrooms: Int
+    bathrooms: Int
+    livingArea: Float
+    landArea: Float
+    address: String!
+    city: String!
+    postalCode: String
+    country: String!
+    latitude: Float
+    longitude: Float
+    features: [String!]
+    amenities: [String!]
+}
+
+input UpdatePropertyInput {
+    title: String
+    description: String
+    price: Float
+    status: String
+    features: [String!]
+    amenities: [String!]
+}
+
+input AddMediaInput {
+    propertyId: ID!
+    url: String!
+    type: String!
+    title: String
+    description: String
+    order: Int
+}
+
+input CreateLeadInput {
+    agencyId: ID
+    propertyId: ID
+    firstName: String!
+    lastName: String!
+    email: String!
+    phone: String
+    message: String
+    source: String
+}
+
+input UpdateLeadInput {
+    status: String
+    notes: String
+}
+
+input CreatePlanInput {
+    name: String!
+    description: String
+    price: Float!
+    billingCycle: String!
+    limits: JSON
+    features: [String!]
+}
+
+input UpdatePlanInput {
+    name: String
+    description: String
+    price: Float
+    features: [String!]
+    isActive: Boolean
+}

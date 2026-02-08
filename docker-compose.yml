@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_NAME="Immo SaaS"
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - DB_CONNECTION=mysql
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=immo_saas
+      - DB_USERNAME=immo
+      - DB_PASSWORD=password
+    depends_on:
+      - mysql
+    volumes:
+      - .:/app
+    networks:
+      - immo-network
+
+  mysql:
+    image: mysql:8.0
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_DATABASE=immo_saas
+      - MYSQL_USER=immo
+      - MYSQL_PASSWORD=password
+      - MYSQL_ROOT_PASSWORD=root
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - immo-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:8000/graphql
+    depends_on:
+      - app
+    volumes:
+      - ./frontend:/app
+    networks:
+      - immo-network
+
+volumes:
+  mysql-data:
+
+networks:
+  immo-network:
+    driver: bridge
